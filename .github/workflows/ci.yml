@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  code-style:
+    runs-on: ubuntu-latest
+    name: Code Style Check
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install clang-format
+      run: sudo apt-get update && sudo apt-get install -y clang-format
+    
+    - name: Check code formatting
+      run: |
+        find src include tests -name "*.c" -o -name "*.h" | xargs clang-format --dry-run --Werror
+
+  build-and-test:
+    runs-on: ubuntu-latest
+    name: Build and Test
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y meson ninja-build gcc libomp-dev check gcovr
+    
+    - name: Setup build directory
+      run: meson setup builddir -Db_coverage=true
+    
+    - name: Build project
+      run: meson compile -C builddir
+    
+    - name: Run tests
+      run: meson test -C builddir --verbose
+    
+    - name: Generate coverage report
+      run: |
+        gcovr --root . --filter src/ --exclude-directories builddir/tests --html --html-details -o coverage.html
+        gcovr --root . --filter src/ --exclude-directories builddir/tests
+    
+    - name: Upload coverage report
+      uses: actions/upload-artifact@v4
+      with:
+        name: coverage-report
+        path: coverage*.html
+        retention-days: 30
+    
+    - name: Test installation
+      run: meson install -C builddir --destdir /tmp/install
+    
+    - name: Test executable
+      run: /tmp/install/usr/local/bin/pi_estimator
+
+  build-matrix:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        compiler: [gcc, clang]
+        exclude:
+          - os: macos-latest
+            compiler: gcc
+    
+    name: Build on ${{ matrix.os }} with ${{ matrix.compiler }}
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Install dependencies (Ubuntu)
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y meson ninja-build libomp-dev check
+        if [ "${{ matrix.compiler }}" = "clang" ]; then
+          sudo apt-get install -y clang
+        fi
+    
+    - name: Install dependencies (macOS)
+      if: matrix.os == 'macos-latest'
+      run: |
+        brew install meson ninja libomp check
+    
+    - name: Set compiler
+      run: |
+        if [ "${{ matrix.compiler }}" = "clang" ]; then
+          echo "CC=clang" >> $GITHUB_ENV
+        else
+          echo "CC=gcc" >> $GITHUB_ENV
+        fi
+    
+    - name: Setup build directory
+      run: meson setup builddir
+    
+    - name: Build project
+      run: meson compile -C builddir
+    
+    - name: Run tests
+      run: meson test -C builddir --verbose
