@@ -1,5 +1,8 @@
 #include <math.h>
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wpedantic"
 #include <omp.h>
+#pragma GCC diagnostic pop
 #include "pi_calculator.h"
 
 double calculate_x(long long i, double step) {
