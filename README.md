@@ -15,10 +15,12 @@ The implementation uses OpenMP for parallel computation and demonstrates best pr
 - **Parallel Computing**: Uses OpenMP for multi-threaded execution
 - **Modular Design**: Separate functions for x calculation and sum increment (for educational purposes)
 - **Unit Testing**: Comprehensive tests using the Check framework
-- **Code Coverage**: Coverage reporting with gcovr
-- **Code Style**: Consistent formatting with clang-format
+- **Code Coverage**: Coverage reporting with gcovr via custom Meson targets
+- **Code Style**: Consistent formatting with clang-format integration
+- **Static Analysis**: Optional clang-tidy integration for code quality
 - **CI/CD**: GitHub Actions for automated testing and style checking
 - **Cross-platform**: Builds on Linux and macOS
+- **Modern Build System**: Meson with custom targets for development workflow
 
 ## Project Structure
 
@@ -47,12 +49,12 @@ openMPi/
 - **Build System**: Meson and Ninja
 - **Dependencies**: OpenMP, libm (math library)
 - **Testing**: Check framework (optional)
-- **Coverage**: gcovr (optional)
+- **Development Tools**: gcovr (coverage), clang-format (formatting), clang-tidy (static analysis) - all optional
 
 ### Ubuntu/Debian
 ```bash
 sudo apt-get update
-sudo apt-get install meson ninja-build gcc libomp-dev check gcovr clang-format
+sudo apt-get install meson ninja-build gcc libomp-dev check gcovr clang-format clang-tidy
 ```
 
 ### macOS
@@ -85,19 +87,54 @@ meson compile -C builddir
 meson test -C builddir
 
 # Generate coverage report
-gcovr --root . --filter src/ --html --html-details -o coverage.html
+ninja -C builddir cov-summary      # Print coverage summary to console
+ninja -C builddir cov-report       # Generate HTML coverage report
 ```
 
-## Code Style
+## Development Tools
 
-The project uses clang-format for consistent code formatting:
+The project includes several custom Meson targets for development tasks:
 
+### Code Formatting
 ```bash
 # Check code formatting
-find src include tests -name "*.c" -o -name "*.h" | xargs clang-format --dry-run --Werror
+ninja -C builddir format-check
 
-# Apply formatting
-find src include tests -name "*.c" -o -name "*.h" | xargs clang-format -i
+# Apply automatic formatting
+ninja -C builddir format
+```
+
+### Static Analysis
+```bash
+# Run clang-tidy (if available)
+ninja -C builddir clang-tidy
+```
+
+### Coverage Reporting
+```bash
+# Console coverage summary
+ninja -C builddir cov-summary
+
+# Generate HTML coverage report
+ninja -C builddir cov-report
+```
+
+### Complete Development Workflow
+```bash
+# Setup project with coverage
+meson setup builddir -Db_coverage=true
+
+# Build and test
+meson compile -C builddir
+meson test -C builddir
+
+# Check code quality
+ninja -C builddir format-check     # Style check
+ninja -C builddir cov-summary      # Coverage check
+ninja -C builddir clang-tidy       # Static analysis (optional)
+
+# Fix issues
+ninja -C builddir format           # Auto-fix formatting
 ```
 
 ## Algorithm Explanation
