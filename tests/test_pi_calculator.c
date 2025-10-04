@@ -4,8 +4,6 @@
 #pragma GCC diagnostic pop
 #include "pi_calculator.h"
 
-#include <math.h>
-
 // Test tolerance for floating point comparisons
 #define EPSILON 1e-10
 
