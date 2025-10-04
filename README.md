@@ -1,12 +1,14 @@
 # OpenMPi - Parallel Pi Estimation
 
-An educational project demonstrating numerical estimation of π using OpenMP parallel programming in C.
+An educational project demonstrating numerical estimation of $\pi$ using OpenMP parallel programming in C.
 
 ## Overview
 
-This project calculates the value of π using numerical integration with the formula:
+This project calculates the value of $\pi$ using numerical integration with the formula:
 
-π ≈ ∫₀¹ 4/(1+x²) dx
+```math
+\pi = \int_0^1 {4\over1+x^2}dx
+```
 
 The implementation uses OpenMP for parallel computation and demonstrates best practices for C project structure, testing, and continuous integration.
 
@@ -141,12 +143,14 @@ ninja -C builddir format           # Auto-fix formatting
 
 The program estimates π using the integral:
 
-π = ∫₀¹ 4/(1+x²) dx
+```math
+\pi = \int_0^1 {4\over1+x^2}dx
+```
 
 This is approximated using the rectangular rule:
-1. Divide [0,1] into n equal intervals
-2. For each interval i, calculate x = (i + 0.5) * step
-3. Sum up 4/(1+x²) for all intervals
+1. Divide $[0,1]$ into $n$ equal intervals
+2. For each interval `i`, calculate `x = (i + 0.5) * step`
+3. Sum up $4/(1+x^2)$ for all intervals
 4. Multiply by step size to get π estimate
 
 The calculation is parallelized using OpenMP's `parallel for` with reduction.
@@ -168,7 +172,10 @@ The algorithm has O(n) complexity where n is the number of steps. With OpenMP, i
 - 100M steps: ~100ms  
 - 1B steps: ~10s
 
-Accuracy improves with more steps, converging to π ≈ 3.14159265358979323846.
+Accuracy improves with more steps, converging to $\pi$:
+```
+3,1415926535 8979323846 2643383279 5028841971 6939937510 5820974944 5923078164 0628620899 8628034825 3421170679 8214808651 3282306647 0938446095 5058223172 5359408128 4811174502 8410270193 8521105559 6446229489 5493038196 4428810975 6659334461 2847564823 3786783165 2712019091 ...
+```
 
 ## License
 
