@@ -1,0 +1,13 @@
+{
+    "C_Cpp.default.compileCommands": "/Users/voorhs/repos/msu/openMPi/builddir/compile_commands.json",
+    "C_Cpp.default.includePath": [
+        "${workspaceFolder}/include",
+        "${workspaceFolder}/src",
+        "/opt/homebrew/opt/libomp/include"
+    ],
+    "C_Cpp.default.configurationProvider": "mesonbuild.mesonbuild",
+    "C_Cpp.errorSquiggles": "enabled",
+    "clangd.arguments": [
+        "--compile-commands-dir=/Users/voorhs/repos/msu/openMPi/builddir"
+    ]
+}
